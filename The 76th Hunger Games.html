@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The 76th Hunger Games — BitLife Survival Sim</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1f2937 0%, #0f172a 100%);
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #111827;
+    }
+    .bitlife-shell {
+      width: 100%;
+      max-width: 460px;
+      height: 100dvh;
+      background: #f3f4f6;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+    }
+    @media (min-width: 640px) {
+      .bitlife-shell {
+        height: min(860px, calc(100dvh - 2rem));
+        border-radius: 36px;
+        border: 8px solid #111827;
+      }
+    }
+    .btn-bitlife {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.22);
+    }
+    .btn-bitlife:hover:not(:disabled) {
+      filter: brightness(1.04);
+    }
+    .btn-bitlife:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.22);
+    }
+    .tab-rail-btn {
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.08s ease;
+    }
+    .tab-rail-btn:active {
+      transform: scale(0.94);
+    }
+    .tab-rail-btn.active {
+      background: #dc2626;
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(220, 38, 38, 0.35);
+    }
+    .screen-fade {
+      animation: fadeSlideIn 0.18s ease-out forwards;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body>
+  <div class="bitlife-shell">
+    <!-- ==================== CRIMSON TOP HEADER ==================== -->
+    <header class="shrink-0 bg-gradient-to-b from-red-700 to-red-600 text-white px-3.5 pt-3 pb-2.5 shadow-md z-20">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span id="headerDistrict" class="hidden rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-black tracking-wide">D12</span>
+            <h1 id="headerTitle" class="text-sm font-black tracking-tight truncate">The 76th Hunger Games</h1>
+          </div>
+          <p id="headerSubtitle" class="text-[11px] font-medium text-red-100 truncate">May the odds be ever in your favor</p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="phaseBadge" class="hidden rounded-full bg-black/25 px-2.5 py-1 text-[10px] font-bold tracking-wide">Day 1 • Morning</span>
+          <button type="button" onclick="openAccountModal()" class="btn-bitlife rounded-full bg-white/20 hover:bg-white/30 px-2.5 py-1 text-[10px] font-bold text-white" title="Accounts & Saves">
+            👤 <span id="headerAccountName">Guest</span>
+          </button>
+          <button id="resetBtn" type="button" onclick="confirmReturnToSetup()" class="hidden btn-bitlife rounded-full bg-black/25 hover:bg-black/40 px-2 py-1 text-[10px] font-bold text-white" title="New Tribute">
+            ↺
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Progress Meters -->
+      <div id="bitlifeMeters" class="hidden mt-2.5 grid-cols-4 gap-2 text-[10px] font-bold">
+        <div>
+          <div class="flex justify-between mb-0.5"><span>HP</span><span id="meterHpText">100</span></div>
+          <div class="h-2 rounded-full bg-black/25 overflow-hidden">
+            <div id="meterHpBar" class="h-full rounded-full bg-emerald-400 transition-all duration-300" style="width:100%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between mb-0.5"><span>Food</span><span id="meterFoodText">100</span></div>
+          <div class="h-2 rounded-full bg-black/25 overflow-hidden">
+            <div id="meterFoodBar" class="h-full rounded-full bg-amber-300 transition-all duration-300" style="width:100%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between mb-0.5"><span>Stam</span><span id="meterStamText">100</span></div>
+          <div class="h-2 rounded-full bg-black/25 overflow-hidden">
+            <div id="meterStamBar" class="h-full rounded-full bg-sky-300 transition-all duration-300" style="width:100%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between mb-0.5"><span>Favor</span><span id="meterFavorText">50</span></div>
+          <div class="h-2 rounded-full bg-black/25 overflow-hidden">
+            <div id="meterFavorBar" class="h-full rounded-full bg-pink-300 transition-all duration-300" style="width:50%"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN AREA + RIGHT TAB RAIL ==================== -->
+    <div class="flex flex-1 min-h-0 overflow-hidden">
+      <main id="mainScrollArea" class="flex-1 overflow-y-auto px-3 py-3 space-y-3">
+        <!-- Toast Banner -->
+        <div id="toastBanner" class="hidden sticky top-0 z-10 rounded-2xl border border-amber-400 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-900 shadow-sm"></div>
+
+        <!-- ==================== SETUP SCREEN ==================== -->
+        <section id="setupScreen" class="screen-fade space-y-3.5 pb-4">
+          <div class="rounded-3xl bg-white border border-gray-200 p-4 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-black uppercase tracking-wider text-red-600">Reaping Registration</span>
+                <h2 class="text-lg font-black text-gray-900">Create Your Tribute</h2>
+              </div>
+              <span class="text-2xl">🔥</span>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">Tribute Name</label>
+              <input id="setupName" type="text" maxlength="20" placeholder="e.g. Katniss" class="w-full rounded-2xl border border-gray-300 bg-gray-50 px-3.5 py-2.5 text-sm font-semibold text-gray-900 focus:border-red-500 focus:bg-white focus:outline-none" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-gray-600 mb-1">District</label>
+                <select id="setupDistrict" class="w-full rounded-2xl border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm font-semibold text-gray-900 focus:border-red-500 focus:bg-white focus:outline-none">
+                  <option value="1">District 1 (Luxury)</option>
+                  <option value="2">District 2 (Masonry)</option>
+                  <option value="3">District 3 (Tech)</option>
+                  <option value="4">District 4 (Fishing)</option>
+                  <option value="5">District 5 (Power)</option>
+                  <option value="6">District 6 (Transport)</option>
+                  <option value="7">District 7 (Lumber)</option>
+                  <option value="8">District 8 (Textiles)</option>
+                  <option value="9">District 9 (Grain)</option>
+                  <option value="10">District 10 (Livestock)</option>
+                  <option value="11">District 11 (Agriculture)</option>
+                  <option value="12" selected>District 12 (Mining)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-gray-600 mb-1">Arena Biome</label>
+                <select id="setupBiome" class="w-full rounded-2xl border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm font-semibold text-gray-900 focus:border-red-500 focus:bg-white focus:outline-none">
+                  <option value="forest">Pine Forest</option>
+                  <option value="swamp">Toxic Swamp</option>
+                  <option value="tundra">Frozen Tundra</option>
+                  <option value="desert">Scorched Dunes</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-gray-50 border border-gray-200 p-3 space-y-2">
+              <div class="flex items-center justify-between text-[11px] font-bold text-gray-700">
+                <span>Training Points</span>
+                <span id="pointsLeftBadge" class="rounded-full bg-red-100 px-2 py-0.5 text-red-700">6 left</span>
+              </div>
+              <div class="space-y-1.5 text-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-semibold text-gray-700">Strength</span>
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="adjustStat('str', -1)" class="btn-bitlife h-6 w-6 rounded-full bg-gray-200 font-black text-gray-700">-</button>
+                    <span id="statStrVal" class="w-4 text-center font-black">5</span>
+                    <button type="button" onclick="adjustStat('str', 1)" class="btn-bitlife h-6 w-6 rounded-full bg-red-600 font-black text-white">+</button>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="font-semibold text-gray-700">Stealth</span>
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="adjustStat('stl', -1)" class="btn-bitlife h-6 w-6 rounded-full bg-gray-200 font-black text-gray-700">-</button>
+                    <span id="statStlVal" class="w-4 text-center font-black">5</span>
+                    <button type="button" onclick="adjustStat('stl', 1)" class="btn-bitlife h-6 w-6 rounded-full bg-red-600 font-black text-white">+</button>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="font-semibold text-gray-700">Endurance</span>
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="adjustStat('end', -1)" class="btn-bitlife h-6 w-6 rounded-full bg-gray-200 font-black text-gray-700">-</button>
+                    <span id="statEndVal" class="w-4 text-center font-black">5</span>
+                    <button type="button" onclick="adjustStat('end', 1)" class="btn-bitlife h-6 w-6 rounded-full bg-red-600 font-black text-white">+</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" onclick="startNewGame()" class="btn-bitlife w-full rounded-full bg-emerald-500 hover:bg-emerald-600 py-3.5 text-sm font-black uppercase tracking-wider text-white">
+              Enter The Arena
+            </button>
+            <button type="button" onclick="openAccountModal()" class="btn-bitlife w-full rounded-full bg-gray-900 hover:bg-gray-800 py-2.5 text-xs font-bold text-white">
+              Load Saved Game / Switch Account
+            </button>
+          </div>
+        </section>
+
+        <!-- ==================== ARENA SCREENS ==================== -->
+        <section id="arenaScreen" class="hidden space-y-3 pb-4">
+          <!-- SCREEN 1: FEED -->
+          <div id="screenFeed" class="screen-fade space-y-3">
+            <!-- Quick Status Strip -->
+            <div class="flex items-center justify-between rounded-2xl bg-white border border-gray-200 px-3.5 py-2.5 shadow-sm">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span id="weaponBadge" class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">Fists</span>
+                  <span id="allianceBadge" class="text-[11px] font-semibold text-gray-500 truncate">Lone Wolf</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-2.5 shrink-0 text-[11px] font-bold">
+                <span class="text-gray-600">Alive <strong id="aliveCount" class="text-gray-900">24</strong></span>
+                <span class="text-gray-600">Kills <strong id="killCount" class="text-red-600">0</strong></span>
+              </div>
+            </div>
+
+            <!-- Active Encounter Card -->
+            <div id="encounterCard" class="rounded-3xl bg-white border-2 border-red-500 p-3.5 shadow-sm space-y-2">
+              <div class="flex items-center justify-between">
+                <span id="encounterTag" class="rounded-full bg-red-100 px-2.5 py-0.5 text-[10px] font-black uppercase text-red-700">Arena Event</span>
+                <span id="encounterHint" class="text-[10px] font-bold text-gray-400">Choose wisely</span>
+              </div>
+              <h3 id="encounterTitle" class="text-sm font-black text-gray-900">The Gong Sounds</h3>
+              <p id="encounterDesc" class="text-xs leading-relaxed text-gray-600"></p>
+              <div id="encounterChoices" class="grid gap-1.5 pt-1"></div>
+            </div>
+
+            <!-- Scrolling Event Log -->
+            <div class="rounded-3xl bg-white border border-gray-200 p-3.5 shadow-sm">
+              <div class="flex items-center justify-between border-b border-gray-100 pb-2 mb-2">
+                <span class="text-[11px] font-black uppercase tracking-wider text-gray-500">Arena Feed</span>
+                <div class="flex gap-1 text-[10px] font-bold">
+                  <button type="button" onclick="setLogFilter('all')" id="filterAll" class="rounded-full bg-gray-900 px-2.5 py-0.5 text-white">All</button>
+                  <button type="button" onclick="setLogFilter('combat')" id="filterCombat" class="rounded-full px-2.5 py-0.5 text-gray-500 hover:bg-gray-100">Kills</button>
+                  <button type="button" onclick="setLogFilter('you')" id="filterYou" class="rounded-full px-2.5 py-0.5 text-gray-500 hover:bg-gray-100">You</button>
+                </div>
+              </div>
+              <div id="eventLog" class="max-h-[260px] overflow-y-auto space-y-1.5 pr-1 text-xs"></div>
+            </div>
+          </div>
+
+          <!-- SCREEN 2: PACK (INVENTORY) -->
+          <div id="screenPack" class="hidden screen-fade space-y-3">
+            <div class="rounded-3xl bg-white border border-gray-200 p-4 shadow-sm space-y-3">
+              <div class="flex items-center justify-between border-b border-gray-100 pb-2">
+                <div>
+                  <span class="text-[10px] font-black uppercase tracking-wider text-amber-600">Supplies &amp; Gear</span>
+                  <h2 class="text-base font-black text-gray-900">Your Pack</h2>
+                </div>
+                <span id="packWeaponLabel" class="rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold text-amber-800">Fists (+0)</span>
+              </div>
+              <div id="inventoryList" class="space-y-2 text-xs"></div>
+            </div>
+          </div>
+
+          <!-- SCREEN 3: CRAFT -->
+          <div id="screenCraft" class="hidden screen-fade space-y-3">
+            <div class="rounded-3xl bg-white border border-gray-200 p-4 shadow-sm space-y-3">
+              <div class="border-b border-gray-100 pb-2">
+                <span class="text-[10px] font-black uppercase tracking-wider text-emerald-600">Field Workbench</span>
+                <h2 class="text-base font-black text-gray-900">Crafting</h2>
+                <p class="text-[11px] text-gray-500 mt-0.5">Use gathered materials to build weapons, meds, purifiers, and traps.</p>
+              </div>
+              <div id="craftingList" class="space-y-2 text-xs"></div>
+            </div>
+          </div>
+
+          <!-- SCREEN 4: ALLIES / RELATIONSHIPS -->
+          <div id="screenAllies" class="hidden screen-fade space-y-3">
+            <div class="rounded-3xl bg-white border border-gray-200 p-4 shadow-sm space-y-3">
+              <div class="flex items-center justify-between border-b border-gray-100 pb-2">
+                <div>
+                  <span class="text-[10px] font-black uppercase tracking-wider text-red-600">Roster &amp; Trust</span>
+                  <h2 class="text-base font-black text-gray-900">Allies &amp; Rivals</h2>
+                </div>
+                <span id="allyCountBadge" class="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold text-emerald-800">0 Allies</span>
+              </div>
+              <div id="relationshipsList" class="space-y-2.5 text-xs"></div>
+            </div>
+          </div>
+
+          <!-- SCREEN 5: FALLEN -->
+          <div id="screenFallen" class="hidden screen-fade space-y-3">
+            <div class="rounded-3xl bg-white border border-gray-200 p-4 shadow-sm space-y-3">
+              <div class="flex items-center justify-between border-b border-gray-100 pb-2">
+                <div>
+                  <span class="text-[10px] font-black uppercase tracking-wider text-red-600">Cannon Memorial</span>
+                  <h2 class="text-base font-black text-gray-900">Fallen Tributes</h2>
+                </div>
+                <span id="fallenCountBadge" class="rounded-full bg-red-100 px-2.5 py-1 text-[10px] font-bold text-red-800">0 Fallen</span>
+              </div>
+              <div id="fallenList" class="space-y-2 text-xs"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== ENDGAME SCREEN ==================== -->
+        <section id="endgameScreen" class="hidden screen-fade space-y-3 pb-4">
+          <div class="rounded-3xl bg-white border-2 border-amber-400 p-5 text-center shadow-sm space-y-3">
+            <div id="endgameEmoji" class="text-4xl">👑</div>
+            <h2 id="endgameTitle" class="text-xl font-black text-gray-900">VICTOR!</h2>
+            <p id="endgameDesc" class="text-xs text-gray-600 leading-relaxed"></p>
+            <div class="grid grid-cols-3 gap-2 rounded-2xl bg-gray-50 border border-gray-200 p-3 text-xs">
+              <div><div class="text-[10px] font-bold text-gray-400 uppercase">Days</div><div id="endgameDays" class="text-base font-black text-gray-900">1</div></div>
+              <div><div class="text-[10px] font-bold text-gray-400 uppercase">Kills</div><div id="endgameKills" class="text-base font-black text-red-600">0</div></div>
+              <div><div class="text-[10px] font-bold text-gray-400 uppercase">Favor</div><div id="endgameFavor" class="text-base font-black text-amber-600">0</div></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button type="button" onclick="reviewArenaAfterEnd()" class="btn-bitlife rounded-full bg-gray-200 py-2.5 text-xs font-bold text-gray-800">View Memorial</button>
+              <button type="button" onclick="returnToSetup()" class="btn-bitlife rounded-full bg-emerald-500 py-2.5 text-xs font-black text-white">New Games</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ==================== RIGHT-SIDE VERTICAL TAB RAIL ==================== -->
+      <aside id="rightTabRail" class="hidden w-[62px] shrink-0 border-l border-gray-200 bg-white flex flex-col items-center py-3 px-1.5 gap-2 overflow-y-auto">
+        <button type="button" data-tab="feed" onclick="switchTab('feed')" class="tab-rail-btn active w-full rounded-2xl py-2.5 px-1 flex flex-col items-center gap-0.5 text-gray-600 hover:bg-gray-100">
+          <span class="text-base leading-none">📰</span>
+          <span class="text-[9px] font-bold">Feed</span>
+        </button>
+        <button type="button" data-tab="pack" onclick="switchTab('pack')" class="tab-rail-btn w-full rounded-2xl py-2.5 px-1 flex flex-col items-center gap-0.5 text-gray-600 hover:bg-gray-100">
+          <span class="text-base leading-none">🎒</span>
+          <span class="text-[9px] font-bold">Pack</span>
+        </button>
+        <button type="button" data-tab="craft" onclick="switchTab('craft')" class="tab-rail-btn w-full rounded-2xl py-2.5 px-1 flex flex-col items-center gap-0.5 text-gray-600 hover:bg-gray-100">
+          <span class="text-base leading-none">🔨</span>
+          <span class="text-[9px] font-bold">Craft</span>
+        </button>
+        <button type="button" data-tab="allies" onclick="switchTab('allies')" class="tab-rail-btn w-full rounded-2xl py-2.5 px-1 flex flex-col items-center gap-0.5 text-gray-600 hover:bg-gray-100">
+          <span class="text-base leading-none">🤝</span>
+          <span class="text-[9px] font-bold">Allies</span>
+        </button>
+        <button type="button" data-tab="fallen" onclick="switchTab('fallen')" class="tab-rail-btn w-full rounded-2xl py-2.5 px-1 flex flex-col items-center gap-0.5 text-gray-600 hover:bg-gray-100">
+          <span class="text-base leading-none">💣</span>
+          <span class="text-[9px] font-bold">Fallen</span>
+        </button>
+      </aside>
+    </div>
+
+    <!-- ==================== BOTTOM DOCK ==================== -->
+    <footer id="bottomDock" class="hidden shrink-0 border-t border-gray-200 bg-white px-3 py-2.5 z-20">
+      <div class="flex gap-2">
+        <button type="button" onclick="saveCurrentGame(true)" class="btn-bitlife rounded-full bg-amber-100 border border-amber-300 px-3.5 py-3 text-xs font-bold text-amber-900 hover:bg-amber-200" title="Save to Active Slot">
+          💾 Save
+        </button>
+        <button id="ageBtn" type="button" onclick="advancePhase()" class="btn-bitlife flex-1 rounded-full bg-emerald-500 hover:bg-emerald-600 px-4 py-3 text-sm font-black uppercase tracking-wider text-white disabled:opacity-40">
+          + Age / Phase
+        </button>
+      </div>
+    </footer>
+
+    <!-- ==================== ACCOUNTS & SAVE SLOTS MODAL ==================== -->
+    <div id="accountModal" class="hidden absolute inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+      <div class="w-full max-w-sm rounded-3xl bg-white p-4 shadow-2xl space-y-3 max-h-[85dvh] overflow-y-auto">
+        <div class="flex items-center justify-between border-b border-gray-100 pb-2">
+          <div>
+            <span class="text-[10px] font-black uppercase tracking-wider text-red-600">Local Vault</span>
+            <h3 class="text-base font-black text-gray-900">Accounts &amp; Save Slots</h3>
+          </div>
+          <button type="button" onclick="closeAccountModal()" class="btn-bitlife h-7 w-7 rounded-full bg-gray-100 text-xs font-black text-gray-600">✕</button>
+        </div>
+
+        <!-- Account Switcher / Creator -->
+        <div class="rounded-2xl bg-gray-50 border border-gray-200 p-3 space-y-2">
+          <div class="text-[11px] font-bold text-gray-600">Active Account</div>
+          <select id="accountSelect" onchange="switchAccount(this.value)" class="w-full rounded-xl border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-bold text-gray-900"></select>
+          <div class="flex gap-1.5">
+            <input id="newAccountInput" type="text" maxlength="16" placeholder="New account name..." class="flex-1 rounded-xl border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-semibold" />
+            <button type="button" onclick="createAccount()" class="btn-bitlife rounded-xl bg-red-600 px-3 py-1.5 text-xs font-bold text-white">Create</button>
+          </div>
+        </div>
+
+        <!-- 3 Save Slots -->
+        <div id="saveSlotsList" class="space-y-2"></div>
+      </div>
+    </div>
+
+    <!-- ==================== IN-APP CONFIRM MODAL ==================== -->
+    <div id="confirmModal" class="hidden absolute inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+      <div class="w-full max-w-xs rounded-3xl bg-white p-4 shadow-2xl space-y-3 text-center">
+        <h3 id="confirmTitle" class="text-base font-black text-gray-900">Confirm Action</h3>
+        <p id="confirmMsg" class="text-xs text-gray-600"></p>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" onclick="closeConfirmModal()" class="btn-bitlife rounded-full bg-gray-200 py-2 text-xs font-bold text-gray-800">Cancel</button>
+          <button id="confirmYesBtn" type="button" class="btn-bitlife rounded-full bg-red-600 py-2 text-xs font-bold text-white">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA & CONSTANTS
+    // =========================================================================
+    const VAULT_KEY = 'hg76_bitlife_vault_v2';
+    const PHASES = ['Morning', 'Afternoon', 'Evening', 'Night'];
+    const BIOMES = {
+      forest: { name: 'Pine Forest', drain: 8 },
+      swamp: { name: 'Toxic Swamp', drain: 10 },
+      tundra: { name: 'Frozen Tundra', drain: 9 },
+      desert: { name: 'Scorched Dunes', drain: 13 }
+    };
+
+    const TRIBUTE_NAMES = [
+      'Marvel', 'Glimmer', 'Cato', 'Clove', 'Beetee', 'Wiress',
+      'Finnick', 'Annie', 'Foxface', 'Jason', 'Rory', 'Mina',
+      'Lumen', 'Brak', 'Sage', 'Talia', 'Thresh', 'Rue',
+      'Vex', 'Nora', 'Kael', 'Lyra', 'Orin'
+    ];
+
+    const ITEMS = {
+      wood: { name: 'Wood', type: 'mat', icon: '🪵', desc: 'Sturdy timber for crafting.' },
+      flint: { name: 'Flint', type: 'mat', icon: '🪨', desc: 'Sharp stone for blades & fire.' },
+      cloth: { name: 'Cloth', type: 'mat', icon: '🧵', desc: 'Fabric scraps for bandages.' },
+      herbs: { name: 'Medicinal Herbs', type: 'consumable', icon: '🌿', heal: 22, desc: 'Restores +22 HP.' },
+      ration: { name: 'Rations', type: 'consumable', icon: '🍞', food: 30, stam: 15, desc: '+30 Food, +15 Stamina.' },
+      water: { name: 'Clean Water', type: 'consumable', icon: '💧', food: 25, stam: 25, desc: '+25 Food/Hydration, +25 Stamina.' },
+      bandage: { name: 'Bandage', type: 'consumable', icon: '🩹', heal: 40, desc: 'Restores +40 HP.' },
+      spear: { name: 'Wooden Spear', type: 'weapon', icon: '🗡️', atk: 12, desc: '+12 Combat Power.' },
+      knife: { name: 'Flint Knife', type: 'weapon', icon: '🔪', atk: 9, desc: '+9 Combat Power.' },
+      bow: { name: 'Hunting Bow', type: 'weapon', icon: '🏹', atk: 18, desc: '+18 Combat Power.' },
+      purifier: { name: 'Water Purifier', type: 'tool', icon: '🧪', desc: 'Use to generate Clean Water.' },
+      trap: { name: 'Snare Trap', type: 'tool', icon: '🪤', desc: 'Set to ambush pursuing tributes.' }
+    };
+
+    const RECIPES = [
+      { id: 'knife', name: 'Flint Knife', req: { wood: 1, flint: 1 }, out: 'knife', icon: '🔪', note: 'Weapon (+9 Power)' },
+      { id: 'spear', name: 'Wooden Spear', req: { wood: 2, flint: 1 }, out: 'spear', icon: '🗡️', note: 'Weapon (+12 Power)' },
+      { id: 'bow', name: 'Hunting Bow', req: { wood: 2, cloth: 2 }, out: 'bow', icon: '🏹', note: 'Weapon (+18 Power)' },
+      { id: 'bandage', name: 'Bandage', req: { cloth: 1, herbs: 1 }, out: 'bandage', icon: '🩹', note: 'Heals +40 HP' },
+      { id: 'purifier', name: 'Water Purifier', req: { wood: 1, cloth: 1, flint: 1 }, out: 'purifier', icon: '🧪', note: 'Produces Clean Water' },
+      { id: 'trap', name: 'Snare Trap', req: { wood: 1, cloth: 1 }, out: 'trap', icon: '🪤', note: 'Auto-traps enemies' }
+    ];
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    let setupStats = { str: 5, stl: 5, end: 5, points: 6 };
+    let game = null;
+    let currentTab = 'feed';
+    let logFilter = 'all';
+    let vault = loadVault();
+    let activeAccount = vault.activeAccount || 'Guest';
+    let activeSlot = 0;
+
+    // =========================================================================
+    // VAULT / ACCOUNTS / SAVE SLOTS
+    // =========================================================================
+    function loadVault() {
+      try {
+        const raw = localStorage.getItem(VAULT_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.accounts) return parsed;
+        }
+      } catch (e) {}
+      return {
+        activeAccount: 'Guest',
+        accounts: {
+          Guest: { slots: [null, null, null] }
+        }
+      };
+    }
+
+    function persistVault() {
+      try {
+        vault.activeAccount = activeAccount;
+        localStorage.setItem(VAULT_KEY, JSON.stringify(vault));
+      } catch (e) {
+        showToast('Could not save to localStorage.');
+      }
+    }
+
+    function openAccountModal() {
+      renderAccountModal();
+      document.getElementById('accountModal').classList.remove('hidden');
+    }
+
+    function closeAccountModal() {
+      document.getElementById('accountModal').classList.add('hidden');
+    }
+
+    function renderAccountModal() {
+      const select = document.getElementById('accountSelect');
+      select.innerHTML = Object.keys(vault.accounts).map(name =>
+        `<option value="${name}" ${name === activeAccount ? 'selected' : ''}>${name}</option>`
+      ).join('');
+
+      const slots = vault.accounts[activeAccount].slots;
+      const list = document.getElementById('saveSlotsList');
+      list.innerHTML = slots.map((slot, idx) => {
+        if (!slot) {
+          return `
+            <div class="rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-3 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-gray-500">Slot ${idx + 1} — Empty</div>
+                <div class="text-[10px] text-gray-400">No saved tribute</div>
+              </div>
+              ${game ? `<button type="button" onclick="saveToSlot(${idx})" class="btn-bitlife rounded-xl bg-amber-400 px-3 py-1.5 text-[10px] font-bold text-gray-900">Save Here</button>` : ''}
+            </div>`;
+        }
+        const p = slot.state.tributes[0];
+        return `
+          <div class="rounded-2xl border border-gray-200 bg-white p-3 space-y-2 shadow-sm">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs font-black text-gray-900">Slot ${idx + 1}: ${p.name} (D${p.district})</div>
+                <div class="text-[10px] text-gray-500">Day ${slot.state.day} • ${PHASES[slot.state.phaseIdx]} • HP ${p.hp}/${p.maxHp}</div>
+              </div>
+              <span class="rounded-full bg-gray-100 px-2 py-0.5 text-[9px] font-bold text-gray-600">${slot.savedAt}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" onclick="loadFromSlot(${idx})" class="btn-bitlife rounded-xl bg-emerald-500 py-1.5 text-[10px] font-bold text-white">Load</button>
+              <button type="button" onclick="saveToSlot(${idx})" ${!game ? 'disabled' : ''} class="btn-bitlife rounded-xl bg-amber-400 py-1.5 text-[10px] font-bold text-gray-900 disabled:opacity-40">Overwrite</button>
+              <button type="button" onclick="deleteSlot(${idx})" class="btn-bitlife rounded-xl bg-red-100 py-1.5 text-[10px] font-bold text-red-700">Delete</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function createAccount() {
+      const input = document.getElementById('newAccountInput');
+      const name = input.value.trim().replace(/[^a-zA-Z0-9 _-]/g, '');
+      if (!name) return showToast('Enter a valid account name.');
+      if (vault.accounts[name]) return showToast('Account already exists.');
+      vault.accounts[name] = { slots: [null, null, null] };
+      activeAccount = name;
+      input.value = '';
+      persistVault();
+      document.getElementById('headerAccountName').textContent = activeAccount;
+      renderAccountModal();
+      showToast(`Account "${name}" created!`);
+    }
+
+    function switchAccount(name) {
+      if (!vault.accounts[name]) return;
+      activeAccount = name;
+      persistVault();
+      document.getElementById('headerAccountName').textContent = activeAccount;
+      renderAccountModal();
+      showToast(`Switched to ${name}`);
+    }
+
+    function saveToSlot(idx) {
+      if (!game) return;
+      activeSlot = idx;
+      const now = new Date();
+      const stamp = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      vault.accounts[activeAccount].slots[idx] = {
+        savedAt: stamp,
+        state: JSON.parse(JSON.stringify(game))
+      };
+      persistVault();
+      renderAccountModal();
+      showToast(`Saved to Slot ${idx + 1}!`);
+    }
+
+    function saveCurrentGame(showMsg = false) {
+      if (!game) return;
+      const now = new Date();
+      const stamp = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      vault.accounts[activeAccount].slots[activeSlot] = {
+        savedAt: stamp,
+        state: JSON.parse(JSON.stringify(game))
+      };
+      persistVault();
+      if (showMsg) showToast(`Saved to Slot ${activeSlot + 1} (${activeAccount}).`);
+    }
+
+    function loadFromSlot(idx) {
+      const slot = vault.accounts[activeAccount].slots[idx];
+      if (!slot) return;
+      activeSlot = idx;
+      game = JSON.parse(JSON.stringify(slot.state));
+      closeAccountModal();
+      enterArenaUI();
+      renderAll();
+      showToast(`Loaded Slot ${idx + 1}!`);
+    }
+
+    function deleteSlot(idx) {
+      vault.accounts[activeAccount].slots[idx] = null;
+      persistVault();
+      renderAccountModal();
+      showToast(`Deleted Slot ${idx + 1}.`);
+    }
+
+    // =========================================================================
+    // TOAST & CONFIRM MODAL
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function openConfirmModal(title, msg, onYes) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMsg').textContent = msg;
+      document.getElementById('confirmYesBtn').onclick = () => {
+        closeConfirmModal();
+        onYes();
+      };
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+    }
+
+    function confirmReturnToSetup() {
+      openConfirmModal('Leave Arena?', 'Return to tribute creation? Unsaved progress will be lost.', returnToSetup);
+    }
+
+    // =========================================================================
+    // SETUP & NAVIGATION
+    // =========================================================================
+    function adjustStat(key, delta) {
+      if (delta > 0 && setupStats.points <= 0) return;
+      if (delta < 0 && setupStats[key] <= 1) return;
+      setupStats[key] += delta;
+      setupStats.points -= delta;
+      document.getElementById('statStrVal').textContent = setupStats.str;
+      document.getElementById('statStlVal').textContent = setupStats.stl;
+      document.getElementById('statEndVal').textContent = setupStats.end;
+      document.getElementById('pointsLeftBadge').textContent = `${setupStats.points} left`;
+    }
+
+    function enterArenaUI() {
+      document.getElementById('setupScreen').classList.add('hidden');
+      document.getElementById('endgameScreen').classList.add('hidden');
+      document.getElementById('arenaScreen').classList.remove('hidden');
+      document.getElementById('rightTabRail').classList.remove('hidden');
+      document.getElementById('bottomDock').classList.remove('hidden');
+      document.getElementById('bitlifeMeters').classList.remove('hidden');
+      document.getElementById('bitlifeMeters').classList.add('grid');
+      document.getElementById('headerDistrict').classList.remove('hidden');
+      document.getElementById('phaseBadge').classList.remove('hidden');
+      document.getElementById('resetBtn').classList.remove('hidden');
+      switchTab(currentTab || 'feed');
+    }
+
+    function returnToSetup() {
+      game = null;
+      document.getElementById('setupScreen').classList.remove('hidden');
+      document.getElementById('arenaScreen').classList.add('hidden');
+      document.getElementById('endgameScreen').classList.add('hidden');
+      document.getElementById('rightTabRail').classList.add('hidden');
+      document.getElementById('bottomDock').classList.add('hidden');
+      document.getElementById('bitlifeMeters').classList.add('hidden');
+      document.getElementById('bitlifeMeters').classList.remove('grid');
+      document.getElementById('headerDistrict').classList.add('hidden');
+      document.getElementById('phaseBadge').classList.add('hidden');
+      document.getElementById('resetBtn').classList.add('hidden');
+      document.getElementById('headerTitle').textContent = 'The 76th Hunger Games';
+      document.getElementById('headerSubtitle').textContent = 'May the odds be ever in your favor';
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      const map = {
+        feed: 'screenFeed',
+        pack: 'screenPack',
+        craft: 'screenCraft',
+        allies: 'screenAllies',
+        fallen: 'screenFallen'
+      };
+      Object.entries(map).forEach(([key, id]) => {
+        document.getElementById(id).classList.toggle('hidden', key !== tab);
+      });
+      document.querySelectorAll('#rightTabRail .tab-rail-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      document.getElementById('mainScrollArea').scrollTop = 0;
+    }
+
+    function setLogFilter(f) {
+      logFilter = f;
+      ['All', 'Combat', 'You'].forEach(label => {
+        const el = document.getElementById('filter' + label);
+        const active = label.toLowerCase() === f;
+        el.className = active
+          ? 'rounded-full bg-gray-900 px-2.5 py-0.5 text-white'
+          : 'rounded-full px-2.5 py-0.5 text-gray-500 hover:bg-gray-100';
+      });
+      renderLog();
+    }
+
+    // =========================================================================
+    // GAME INITIALIZATION
+    // =========================================================================
+    function rand(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function startNewGame() {
+      const nameInput = document.getElementById('setupName').value.trim();
+      const playerName = nameInput || 'Tribute';
+      const district = parseInt(document.getElementById('setupDistrict').value, 10);
+      const biome = document.getElementById('setupBiome').value;
+
+      const player = {
+        id: 0,
+        name: playerName,
+        district,
+        isPlayer: true,
+        alive: true,
+        hp: 80 + setupStats.end * 4,
+        maxHp: 80 + setupStats.end * 4,
+        food: 100,
+        stamina: 100,
+        favor: 50,
+        str: setupStats.str,
+        stl: setupStats.stl,
+        end: setupStats.end,
+        kills: 0,
+        inventory: ['wood', 'flint', 'cloth', 'ration'],
+        weapon: null,
+        trapsSet: 0,
+        trust: 100,
+        isAlly: false
+      };
+
+      const tributes = [player];
+      let idx = 1;
+      for (let d = 1; d <= 12; d++) {
+        const count = d === district ? 1 : 2;
+        for (let c = 0; c < count; c++) {
+          if (tributes.length >= 24) break;
+          const tName = TRIBUTE_NAMES[(idx - 1) % TRIBUTE_NAMES.length];
+          tributes.push({
+            id: idx,
+            name: tName,
+            district: d,
+            isPlayer: false,
+            alive: true,
+            hp: rand(70, 100),
+            maxHp: 100,
+            str: d <= 2 ? rand(6, 9) : rand(3, 7),
+            stl: rand(3, 8),
+            kills: 0,
+            weapon: d <= 2 ? 'knife' : null,
+            trust: d <= 2 ? rand(15, 35) : rand(35, 65),
+            isAlly: false,
+            intentKnown: false,
+            plottingBetrayal: Math.random() < (d <= 2 ? 0.5 : 0.22),
+            cause: null,
+            eliminatedAt: null
+          });
+          idx++;
+        }
+      }
+
+      game = {
+        day: 1,
+        phaseIdx: 0,
+        biome,
+        tributes,
+        logs: [],
+        fallen: [],
+        encounter: null,
+        finished: false
+      };
+
+      addLog('you', `Welcome to the 76th Hunger Games (${BIOMES[biome].name}). The countdown hits zero — GONG!`);
+      setEncounter({
+        tag: 'Cornucopia',
+        hint: 'Day 1 Opening',
+        title: 'The Bloodbath Begins',
+        desc: 'The golden Cornucopia gleams in front of you, stacked with weapons and packs. Careers are already sprinting in.',
+        choices: [
+          { label: 'Grab a pack & run', action: 'corn_pack', style: 'bg-amber-400 text-gray-900' },
+          { label: 'Sprint into the treeline', action: 'corn_flee', style: 'bg-emerald-500 text-white' },
+          { label: 'Rush for a weapon', action: 'corn_weapon', style: 'bg-red-600 text-white' }
+        ]
+      });
+
+      currentTab = 'feed';
+      enterArenaUI();
+      saveCurrentGame(false);
+      renderAll();
+    }
+
+    function addLog(type, text) {
+      game.logs.unshift({
+        type,
+        stamp: `D${game.day} ${PHASES[game.phaseIdx][0]}`,
+        text
+      });
+      if (game.logs.length > 80) game.logs.pop();
+    }
+
+    function setEncounter(enc) {
+      game.encounter = enc;
+    }
+
+    // =========================================================================
+    // ENCOUNTERS & CHOICES
+    // =========================================================================
+    function handleChoice(action, targetId) {
+      const p = game.tributes[0];
+      if (!p.alive || game.finished) return;
+
+      if (action === 'corn_pack') {
+        p.inventory.push('cloth', 'herbs', 'ration');
+        addLog('you', `${p.name} snatched a supply pack and escaped to cover.`);
+        showToast('Looted Cloth, Herbs, and Rations!');
+      } else if (action === 'corn_flee') {
+        p.stamina = Math.min(100, p.stamina + 10);
+        p.favor = Math.min(100, p.favor + 5);
+        addLog('you', `${p.name} vanished into the ${BIOMES[game.biome].name} safely.`);
+        showToast('Escaped unharmed!');
+      } else if (action === 'corn_weapon') {
+        if (Math.random() < 0.6) {
+          p.inventory.push('spear');
+          p.weapon = 'spear';
+          p.favor = Math.min(100, p.favor + 10);
+          addLog('you', `${p.name} seized a Wooden Spear from the Cornucopia!`);
+          showToast('Equipped Wooden Spear!');
+        } else {
+          const dmg = rand(14, 24);
+          damagePlayer(dmg, 'Cornucopia skirmish');
+          p.inventory.push('knife');
+          p.weapon = 'knife';
+          addLog('combat', `${p.name} took ${dmg} damage escaping with a Flint Knife!`);
+        }
+      } else if (action === 'scavenge') {
+        const pool = ['wood', 'flint', 'cloth', 'herbs', 'ration'];
+        const found1 = pool[rand(0, pool.length - 1)];
+        const found2 = pool[rand(0, pool.length - 1)];
+        p.inventory.push(found1, found2);
+        p.stamina = Math.max(0, p.stamina - 8);
+        addLog('you', `Scavenged ${ITEMS[found1].name} and ${ITEMS[found2].name}.`);
+        showToast(`Found ${ITEMS[found1].name} & ${ITEMS[found2].name}!`);
+      } else if (action === 'rest') {
+        p.hp = Math.min(p.maxHp, p.hp + 12);
+        p.stamina = Math.min(100, p.stamina + 25);
+        addLog('you', `${p.name} rested in hidden cover (+12 HP, +25 Stamina).`);
+        showToast('Rested up!');
+      } else if (action === 'fight_foe') {
+        const foe = game.tributes.find(t => t.id === targetId);
+        if (foe && foe.alive) resolveCombat(foe);
+      } else if (action === 'evade_foe') {
+        const foe = game.tributes.find(t => t.id === targetId);
+        if (Math.random() < 0.65) {
+          p.stamina = Math.max(0, p.stamina - 10);
+          addLog('you', `${p.name} slipped past ${foe ? foe.name : 'an enemy'} undetected.`);
+          showToast('Evaded successfully!');
+        } else {
+          const dmg = rand(10, 20);
+          damagePlayer(dmg, foe ? foe.name : 'Ambush');
+          addLog('combat', `${foe ? foe.name : 'Enemy'} clipped ${p.name} for ${dmg} damage during escape!`);
+        }
+      } else if (action === 'sponsor_accept') {
+        p.inventory.push('bandage', 'water');
+        p.favor = Math.max(0, p.favor - 10);
+        addLog('you', `A silver parachute dropped a Bandage and Clean Water!`);
+        showToast('Sponsor gift received!');
+      }
+
+      game.encounter = null;
+      checkEndgame();
+      saveCurrentGame(false);
+      renderAll();
+    }
+
+    function getAttackPower(t) {
+      const wBonus = t.weapon && ITEMS[t.weapon] ? ITEMS[t.weapon].atk : 0;
+      return t.str + wBonus;
+    }
+
+    function resolveCombat(foe) {
+      const p = game.tributes[0];
+      const allies = game.tributes.filter(t => !t.isPlayer && t.alive && t.isAlly);
+      const allyBonus = allies.length * 6;
+      const pScore = getAttackPower(p) + p.stl + allyBonus + rand(0, 8);
+      const fScore = getAttackPower(foe) + foe.stl + rand(0, 8);
+
+      if (pScore >= fScore) {
+        const dmg = rand(28, 48) + allyBonus;
+        foe.hp = Math.max(0, foe.hp - dmg);
+        const help = allies.length ? ` (with ${allies[0].name}'s backup!)` : '';
+        if (foe.hp === 0) {
+          eliminateTribute(foe, p.name);
+          p.kills += 1;
+          p.favor = Math.min(100, p.favor + 15);
+          if (foe.weapon) p.inventory.push(foe.weapon);
+          addLog('combat', `${p.name} eliminated ${foe.name} (D${foe.district})${help}!`);
+          showToast(`Eliminated ${foe.name}!`);
+        } else {
+          addLog('combat', `${p.name} hit ${foe.name} for ${dmg} dmg${help}.`);
+        }
+      } else {
+        const dmg = rand(14, 28);
+        damagePlayer(dmg, foe.name);
+        addLog('combat', `${foe.name} struck ${p.name} for ${dmg} damage!`);
+      }
+    }
+
+    function damagePlayer(dmg, cause) {
+      const p = game.tributes[0];
+      p.hp = Math.max(0, p.hp - dmg);
+      if (p.hp === 0) eliminateTribute(p, cause);
+    }
+
+    function eliminateTribute(t, cause) {
+      if (!t.alive) return;
+      t.alive = false;
+      t.isAlly = false;
+      t.cause = cause;
+      t.eliminatedAt = `Day ${game.day} (${PHASES[game.phaseIdx]})`;
+      game.fallen.unshift({
+        name: t.name,
+        district: t.district,
+        cause,
+        eliminatedAt: t.eliminatedAt
+      });
+    }
+
+    // =========================================================================
+    // ADVANCE PHASE (+ AGE / PHASE)
+    // =========================================================================
+    function advancePhase() {
+      if (!game || game.finished) return;
+      const p = game.tributes[0];
+      if (!p.alive) return checkEndgame();
+
+      game.phaseIdx += 1;
+      if (game.phaseIdx >= PHASES.length) {
+        game.phaseIdx = 0;
+        game.day += 1;
+        addLog('you', `— DAY ${game.day} BEGINS —`);
+      }
+
+      // Survival drain
+      const drain = BIOMES[game.biome].drain;
+      p.food = Math.max(0, p.food - drain);
+      p.stamina = Math.max(0, p.stamina - 6);
+      if (p.food === 0) {
+        damagePlayer(12, 'Starvation & Dehydration');
+        addLog('combat', `${p.name} lost 12 HP from hunger/dehydration!`);
+      }
+
+      // Random arena AI clash
+      const others = game.tributes.filter(t => !t.isPlayer && t.alive);
+      if (others.length >= 2 && Math.random() < 0.72) {
+        const a = others[rand(0, others.length - 1)];
+        const b = others.filter(t => t.id !== a.id)[rand(0, others.length - 2)];
+        if (Math.random() < 0.45) {
+          eliminateTribute(b, a.name);
+          a.kills += 1;
+          addLog('combat', `BOOM! Cannon fires: ${a.name} (D${a.district}) eliminated ${b.name} (D${b.district}).`);
+        } else {
+          addLog('all', `${a.name} and ${b.name} skirmished near the creek and broke apart.`);
+        }
+      }
+
+      // Trap trigger check
+      if (p.trapsSet > 0 && others.length > 0 && Math.random() < 0.35) {
+        const victim = others.find(t => !t.isAlly) || others[0];
+        p.trapsSet -= 1;
+        victim.hp = Math.max(0, victim.hp - 35);
+        if (victim.hp === 0) {
+          eliminateTribute(victim, `${p.name}'s Snare Trap`);
+          p.kills += 1;
+        }
+        addLog('combat', `Your Snare Trap caught ${victim.name} for 35 damage!`);
+      }
+
+      // Ally gift or late-game betrayal
+      const allies = game.tributes.filter(t => !t.isPlayer && t.alive && t.isAlly);
+      if (allies.length > 0) {
+        const ally = allies[rand(0, allies.length - 1)];
+        if (others.length <= 3 && ally.plottingBetrayal && Math.random() < 0.4) {
+          ally.isAlly = false;
+          ally.trust = 0;
+          damagePlayer(18, `${ally.name} (betrayal)`);
+          addLog('combat', `BETRAYAL! Ally ${ally.name} ambushed you for 18 damage!`);
+        } else if (Math.random() < 0.35) {
+          p.inventory.push('ration');
+          addLog('you', `Ally ${ally.name} shared Rations with you.`);
+        }
+      }
+
+      // Generate new interactive encounter
+      if (p.alive) generateEncounter();
+
+      checkEndgame();
+      saveCurrentGame(false);
+      renderAll();
+    }
+
+    function generateEncounter() {
+      const p = game.tributes[0];
+      const foes = game.tributes.filter(t => !t.isPlayer && t.alive && !t.isAlly);
+      const roll = Math.random();
+
+      if (foes.length > 0 && roll < 0.42) {
+        const foe = foes[rand(0, foes.length - 1)];
+        setEncounter({
+          tag: 'Encounter',
+          hint: `District ${foe.district}`,
+          title: `Spotted ${foe.name}!`,
+          desc: `${foe.name} is moving through the brush nearby with HP ${foe.hp}/${foe.maxHp}.`,
+          choices: [
+            { label: `Attack ${foe.name}`, action: 'fight_foe', targetId: foe.id, style: 'bg-red-600 text-white' },
+            { label: 'Slip away quietly', action: 'evade_foe', targetId: foe.id, style: 'bg-gray-200 text-gray-800' }
+          ]
+        });
+      } else if (p.favor >= 60 && roll < 0.58) {
+        setEncounter({
+          tag: 'Sponsor',
+          hint: 'Silver Parachute',
+          title: 'Capitol Sponsor Gift!',
+          desc: 'Your mentor sent a parachute with a Bandage and Clean Water.',
+          choices: [
+            { label: 'Claim Supplies', action: 'sponsor_accept', style: 'bg-pink-500 text-white' }
+          ]
+        });
+      } else {
+        setEncounter({
+          tag: 'Survival',
+          hint: PHASES[game.phaseIdx],
+          title: 'Quiet Moment in the Arena',
+          desc: 'The air is still. You can forage for crafting materials or catch your breath.',
+          choices: [
+            { label: 'Scavenge Supplies', action: 'scavenge', style: 'bg-amber-400 text-gray-900' },
+            { label: 'Rest & Recover', action: 'rest', style: 'bg-emerald-500 text-white' }
+          ]
+        });
+      }
+    }
+
+    function checkEndgame() {
+      const alive = game.tributes.filter(t => t.alive);
+      const p = game.tributes[0];
+      if (!p.alive) {
+        game.finished = true;
+        showEndgame(false, 'Eliminated', `You fell on Day ${game.day} (${p.cause}).`);
+      } else if (alive.length === 1 && alive[0].isPlayer) {
+        game.finished = true;
+        showEndgame(true, 'VICTOR!', `You survived the 76th Hunger Games and claimed victory for District ${p.district}!`);
+      }
+    }
+
+    function showEndgame(won, title, desc) {
+      const p = game.tributes[0];
+      document.getElementById('arenaScreen').classList.add('hidden');
+      document.getElementById('rightTabRail').classList.add('hidden');
+      document.getElementById('bottomDock').classList.add('hidden');
+      document.getElementById('endgameScreen').classList.remove('hidden');
+      document.getElementById('endgameEmoji').textContent = won ? '👑' : '💀';
+      document.getElementById('endgameTitle').textContent = title;
+      document.getElementById('endgameDesc').textContent = desc;
+      document.getElementById('endgameDays').textContent = game.day;
+      document.getElementById('endgameKills').textContent = p.kills;
+      document.getElementById('endgameFavor').textContent = p.favor;
+    }
+
+    function reviewArenaAfterEnd() {
+      document.getElementById('endgameScreen').classList.add('hidden');
+      document.getElementById('arenaScreen').classList.remove('hidden');
+      document.getElementById('rightTabRail').classList.remove('hidden');
+      document.getElementById('bottomDock').classList.remove('hidden');
+      switchTab('fallen');
+    }
+
+    // =========================================================================
+    // INVENTORY & CRAFTING ACTIONS
+    // =========================================================================
+    function useItem(itemId) {
+      const p = game.tributes[0];
+      const idx = p.inventory.indexOf(itemId);
+      if (idx === -1) return;
+      const item = ITEMS[itemId];
+
+      if (item.type === 'weapon') {
+        p.weapon = itemId;
+        showToast(`Equipped ${item.name}!`);
+      } else if (item.type === 'consumable') {
+        p.inventory.splice(idx, 1);
+        if (item.heal) p.hp = Math.min(p.maxHp, p.hp + item.heal);
+        if (item.food) p.food = Math.min(100, p.food + item.food);
+        if (item.stam) p.stamina = Math.min(100, p.stamina + item.stam);
+        addLog('you', `Used ${item.name}.`);
+        showToast(`Used ${item.name}!`);
+      } else if (itemId === 'purifier') {
+        p.inventory.splice(idx, 1);
+        p.inventory.push('water', 'water');
+        addLog('you', 'Used Water Purifier to collect 2x Clean Water.');
+        showToast('Purified 2x Clean Water!');
+      } else if (itemId === 'trap') {
+        p.inventory.splice(idx, 1);
+        p.trapsSet += 1;
+        addLog('you', 'Set a Snare Trap along the trail.');
+        showToast('Snare Trap set!');
+      }
+      renderAll();
+    }
+
+    function craftRecipe(recipeId) {
+      const p = game.tributes[0];
+      const rec = RECIPES.find(r => r.id === recipeId);
+      if (!rec) return;
+      const counts = getInventoryCounts(p.inventory);
+      for (const [mat, qty] of Object.entries(rec.req)) {
+        if ((counts[mat] || 0) < qty) return showToast(`Missing ${ITEMS[mat].name}!`);
+      }
+      for (const [mat, qty] of Object.entries(rec.req)) {
+        for (let i = 0; i < qty; i++) {
+          const idx = p.inventory.indexOf(mat);
+          if (idx > -1) p.inventory.splice(idx, 1);
+        }
+      }
+      p.inventory.push(rec.out);
+      if (ITEMS[rec.out].type === 'weapon') p.weapon = rec.out;
+      addLog('you', `Crafted ${rec.name}!`);
+      showToast(`Crafted ${rec.name}!`);
+      renderAll();
+    }
+
+    function getInventoryCounts(inv) {
+      return inv.reduce((acc, id) => {
+        acc[id] = (acc[id] || 0) + 1;
+        return acc;
+      }, {});
+    }
+
+    // =========================================================================
+    // RELATIONSHIPS / ALLIES ACTIONS
+    // =========================================================================
+    function teamUp(id) {
+      const p = game.tributes[0];
+      const t = game.tributes.find(x => x.id === id);
+      if (!p.alive || !t || !t.alive || t.isAlly) return;
+      if (t.trust >= 55 || Math.random() < (t.trust / 100) + 0.15) {
+        t.isAlly = true;
+        t.trust = Math.min(100, t.trust + 18);
+        addLog('you', `Teamed up with ${t.name} (D${t.district})!`);
+        showToast(`Allied with ${t.name}!`);
+      } else {
+        t.trust = Math.max(0, t.trust - 8);
+        showToast(`${t.name} declined. Share supplies first!`);
+      }
+      renderAll();
+    }
+
+    function shareSupply(id) {
+      const p = game.tributes[0];
+      const t = game.tributes.find(x => x.id === id);
+      if (!p.alive || !t || !t.alive) return;
+      const idx = p.inventory.findIndex(k => ['ration', 'herbs', 'water', 'bandage'].includes(k));
+      if (idx === -1) return showToast('No food, water, or meds to share.');
+      const itemId = p.inventory.splice(idx, 1)[0];
+      t.trust = Math.min(100, t.trust + 25);
+      addLog('you', `Shared ${ITEMS[itemId].name} with ${t.name} (+25 Trust).`);
+      showToast(`Shared ${ITEMS[itemId].name} with ${t.name}!`);
+      renderAll();
+    }
+
+    function scoutTribute(id) {
+      const t = game.tributes.find(x => x.id === id);
+      if (!t || !t.alive) return;
+      t.intentKnown = true;
+      t.trust = Math.min(100, t.trust + 6);
+      showToast(t.plottingBetrayal ? `${t.name} seems untrustworthy!` : `${t.name} appears loyal.`);
+      renderAll();
+    }
+
+    function betrayTribute(id) {
+      const p = game.tributes[0];
+      const t = game.tributes.find(x => x.id === id);
+      if (!p.alive || !t || !t.alive) return;
+      const wasAlly = t.isAlly;
+      t.isAlly = false;
+      t.trust = 0;
+      const dmg = rand(30, 50);
+      t.hp = Math.max(0, t.hp - dmg);
+      if (t.hp === 0) {
+        eliminateTribute(t, `${p.name} (${wasAlly ? 'betrayal' : 'ambush'})`);
+        p.kills += 1;
+        p.favor = Math.min(100, p.favor + 10);
+      }
+      addLog('combat', `${p.name} ${wasAlly ? 'BETRAYED' : 'ambushed'} ${t.name} for ${dmg} dmg!`);
+      showToast(`${wasAlly ? 'Betrayed' : 'Attacked'} ${t.name}!`);
+      checkEndgame();
+      renderAll();
+    }
+
+    // =========================================================================
+    // RENDERING
+    // =========================================================================
+    function renderAll() {
+      if (!game) return;
+      const p = game.tributes[0];
+      const aliveCount = game.tributes.filter(t => t.alive).length;
+      const allies = game.tributes.filter(t => !t.isPlayer && t.alive && t.isAlly);
+
+      // Header
+      document.getElementById('headerDistrict').textContent = `D${p.district}`;
+      document.getElementById('headerTitle').textContent = p.name;
+      document.getElementById('headerSubtitle').textContent = BIOMES[game.biome].name;
+      document.getElementById('phaseBadge').textContent = `Day ${game.day} • ${PHASES[game.phaseIdx]}`;
+
+      // Meters
+      const hpPct = Math.round((p.hp / p.maxHp) * 100);
+      document.getElementById('meterHpText').textContent = p.hp;
+      document.getElementById('meterHpBar').style.width = `${hpPct}%`;
+      document.getElementById('meterFoodText').textContent = p.food;
+      document.getElementById('meterFoodBar').style.width = `${p.food}%`;
+      document.getElementById('meterStamText').textContent = p.stamina;
+      document.getElementById('meterStamBar').style.width = `${p.stamina}%`;
+      document.getElementById('meterFavorText').textContent = p.favor;
+      document.getElementById('meterFavorBar').style.width = `${p.favor}%`;
+
+      // Feed Strip
+      const wName = p.weapon ? ITEMS[p.weapon].name : 'Fists';
+      const wAtk = p.weapon ? ITEMS[p.weapon].atk : 0;
+      document.getElementById('weaponBadge').textContent = `${wName} (+${wAtk})`;
+      document.getElementById('allianceBadge').textContent = allies.length ? `Allies: ${allies.map(a => a.name).join(', ')}` : 'Lone Wolf';
+      document.getElementById('aliveCount').textContent = `${aliveCount}/24`;
+      document.getElementById('killCount').textContent = p.kills;
+
+      // Encounter Card
+      const encCard = document.getElementById('encounterCard');
+      if (game.encounter && p.alive && !game.finished) {
+        encCard.classList.remove('hidden');
+        document.getElementById('encounterTag').textContent = game.encounter.tag;
+        document.getElementById('encounterHint').textContent = game.encounter.hint;
+        document.getElementById('encounterTitle').textContent = game.encounter.title;
+        document.getElementById('encounterDesc').textContent = game.encounter.desc;
+        document.getElementById('encounterChoices').innerHTML = game.encounter.choices.map(c =>
+          `<button type="button" onclick="handleChoice('${c.action}', ${c.targetId || 'null'})" class="btn-bitlife w-full rounded-2xl py-2.5 px-3 text-xs font-bold ${c.style}">${c.label}</button>`
+        ).join('');
+      } else {
+        encCard.classList.add('hidden');
+      }
+
+      // Pack Screen
+      document.getElementById('packWeaponLabel').textContent = `${wName} (+${wAtk})`;
+      const counts = getInventoryCounts(p.inventory);
+      const packEl = document.getElementById('inventoryList');
+      const keys = Object.keys(counts);
+      packEl.innerHTML = keys.length === 0
+        ? '<p class="text-gray-400">Your pack is empty.</p>'
+        : keys.map(id => {
+          const item = ITEMS[id];
+          const canUse = item.type !== 'mat';
+          const isEq = p.weapon === id;
+          return `
+            <div class="flex items-center justify-between rounded-2xl border border-gray-200 bg-gray-50 p-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-xl">${item.icon}</span>
+                <div class="min-w-0">
+                  <div class="font-bold text-gray-900 truncate">${item.name} <span class="text-gray-500">x${counts[id]}</span></div>
+                  <div class="text-[10px] text-gray-500 truncate">${item.desc}</div>
+                </div>
+              </div>
+              ${canUse ? `<button type="button" onclick="useItem('${id}')" class="btn-bitlife shrink-0 rounded-xl px-3 py-1.5 text-[10px] font-bold ${isEq ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-900 text-white'}">${isEq ? 'Equipped' : item.type === 'weapon' ? 'Equip' : 'Use'}</button>` : ''}
+            </div>`;
+        }).join('');
+
+      // Craft Screen
+      document.getElementById('craftingList').innerHTML = RECIPES.map(r => {
+        const reqText = Object.entries(r.req).map(([m, q]) => `${ITEMS[m].name} ${counts[m] || 0}/${q}`).join(' • ');
+        const canCraft = Object.entries(r.req).every(([m, q]) => (counts[m] || 0) >= q);
+        return `
+          <div class="flex items-center justify-between gap-2 rounded-2xl border border-gray-200 bg-gray-50 p-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-xl">${r.icon}</span>
+              <div class="min-w-0">
+                <div class="font-bold text-gray-900">${r.name} <span class="text-[10px] font-semibold text-emerald-700">${r.note}</span></div>
+                <div class="text-[10px] text-gray-500">${reqText}</div>
+              </div>
+            </div>
+            <button type="button" onclick="craftRecipe('${r.id}')" ${canCraft ? '' : 'disabled'} class="btn-bitlife shrink-0 rounded-xl bg-emerald-500 px-3 py-1.5 text-[10px] font-bold text-white disabled:opacity-35">Craft</button>
+          </div>`;
+      }).join('');
+
+      // Allies Screen
+      document.getElementById('allyCountBadge').textContent = `${allies.length} ${allies.length === 1 ? 'Ally' : 'Allies'}`;
+      document.getElementById('relationshipsList').innerHTML = game.tributes.filter(t => !t.isPlayer).map(t => {
+        const badge = !t.alive ? ['FALLEN', 'bg-gray-200 text-gray-500']
+          : t.isAlly ? ['ALLY', 'bg-emerald-100 text-emerald-800']
+          : t.trust < 35 ? ['HOSTILE', 'bg-red-100 text-red-700']
+          : ['NEUTRAL', 'bg-amber-100 text-amber-800'];
+        const barColor = t.isAlly ? 'bg-emerald-500' : t.trust < 35 ? 'bg-red-500' : 'bg-amber-400';
+        const intentTag = t.intentKnown
+          ? (t.plottingBetrayal ? '<span class="rounded-full bg-red-600 px-1.5 py-0.5 text-[9px] font-bold text-white">Shady</span>' : '<span class="rounded-full bg-emerald-600 px-1.5 py-0.5 text-[9px] font-bold text-white">Loyal</span>')
+          : '';
+        return `
+          <div class="rounded-2xl border ${t.isAlly ? 'border-emerald-300 bg-emerald-50/40' : 'border-gray-200 bg-gray-50'} p-2.5 space-y-2 ${t.alive ? '' : 'opacity-50'}">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="rounded-full bg-gray-200 px-1.5 py-0.5 text-[9px] font-black text-gray-700">D${t.district}</span>
+                <span class="font-bold text-gray-900 truncate ${t.alive ? '' : 'line-through'}">${t.name}</span>
+                ${intentTag}
+              </div>
+              <span class="rounded-full px-2 py-0.5 text-[9px] font-bold ${badge[1]}">${badge[0]}</span>
+            </div>
+            ${t.alive ? `
+              <div class="h-1.5 rounded-full bg-gray-200 overflow-hidden">
+                <div class="h-full rounded-full ${barColor}" style="width:${t.trust}%"></div>
+              </div>
+              <div class="grid grid-cols-4 gap-1">
+                <button type="button" onclick="teamUp(${t.id})" ${t.isAlly ? 'disabled' : ''} class="btn-bitlife rounded-xl bg-emerald-500 py-1.5 text-[9px] font-bold text-white disabled:opacity-40">${t.isAlly ? 'Allied' : 'Team Up'}</button>
+                <button type="button" onclick="shareSupply(${t.id})" class="btn-bitlife rounded-xl bg-sky-500 py-1.5 text-[9px] font-bold text-white">Share</button>
+                <button type="button" onclick="scoutTribute(${t.id})" class="btn-bitlife rounded-xl bg-amber-400 py-1.5 text-[9px] font-bold text-gray-900">Scout</button>
+                <button type="button" onclick="betrayTribute(${t.id})" class="btn-bitlife rounded-xl bg-red-600 py-1.5 text-[9px] font-bold text-white">${t.isAlly ? 'Betray' : 'Attack'}</button>
+              </div>
+            ` : `<div class="text-[10px] text-gray-500">Eliminated: ${t.eliminatedAt}</div>`}
+          </div>`;
+      }).join('');
+
+      // Fallen Screen
+      document.getElementById('fallenCountBadge').textContent = `${game.fallen.length} Fallen`;
+      document.getElementById('fallenList').innerHTML = game.fallen.length === 0
+        ? '<p class="text-gray-400">No cannons fired yet.</p>'
+        : game.fallen.map(f => `
+          <div class="rounded-2xl border border-red-200 bg-red-50 px-3 py-2">
+            <div class="font-bold text-red-900">${f.name} <span class="text-[10px] text-red-600">(D${f.district})</span></div>
+            <div class="text-[10px] text-red-700">${f.eliminatedAt} • ${f.cause}</div>
+          </div>`).join('');
+
+      // Age button
+      document.getElementById('ageBtn').disabled = !p.alive || game.finished;
+      renderLog();
+    }
+
+    function renderLog() {
+      const logEl = document.getElementById('eventLog');
+      const filtered = game.logs.filter(l => logFilter === 'all' || l.type === logFilter);
+      logEl.innerHTML = filtered.length === 0
+        ? '<p class="text-gray-400">No events in this filter.</p>'
+        : filtered.map(l => {
+          const cls = l.type === 'combat' ? 'border-red-200 bg-red-50 text-red-900'
+            : l.type === 'you' ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+            : 'border-gray-200 bg-gray-50 text-gray-700';
+          return `<div class="rounded-xl border px-2.5 py-1.5 ${cls}"><span class="font-bold opacity-60 mr-1.5">${l.stamp}</span>${l.text}</div>`;
+        }).join('');
+    }
+
+    // Boot
+    document.getElementById('headerAccountName').textContent = activeAccount;
+  </script>
+</body>
+</html>
